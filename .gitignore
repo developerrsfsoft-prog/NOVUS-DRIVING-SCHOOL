@@ -1,0 +1,8 @@
+node_modules/
+frontend/dist/
+.env
+*.log
+backups/*.sqlite
+database/*.sqlite-wal
+database/*.sqlite-shm
+tests/screenshots/
