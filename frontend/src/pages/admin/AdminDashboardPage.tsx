@@ -7,6 +7,7 @@ import {
   Database,
   Download,
   ExternalLink,
+  Eye,
   FileText,
   Globe,
   HelpCircle,
@@ -28,6 +29,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useSite } from '../../context/SiteContext';
 import { NovusLogo } from '../../components/NovusLogo';
 import { SEOHead } from '../../components/SEOHead';
+import { AdminAnalyticsCharts } from '../../components/admin/AdminAnalyticsCharts';
+import { DetailDrawer, type DetailPayload } from '../../components/admin/DetailDrawer';
 import { AdminLocationsPanel } from './AdminLocationsPanel';
 import { AdminFaqsPanel, AdminMediaPanel, AdminPagesPanel, AdminReviewsPanel, AdminServicesPanel } from './AdminContentPanels';
 
@@ -65,6 +68,96 @@ export function AdminDashboardPage() {
   const [newUser, setNewUser] = useState({ name: '', email: '', password: '', role: 'editor' });
   const [profileForm, setProfileForm] = useState({ name: '', email: '', current_password: '', new_password: '' });
   const [toast, setToast] = useState('');
+  const [activeDetail, setActiveDetail] = useState<DetailPayload | null>(null);
+
+  const openBookingDetail = (b: any) => {
+    const cleanPhone = String(b.phone || '').replace(/[^0-9+]/g, '');
+    setActiveDetail({
+      badge: `Booking Request · ${b.reference_code}`,
+      title: b.full_name,
+      subtitle: `${b.lesson_type} · ${b.pickup_location}`,
+      statusLabel: b.status,
+      statusTone: b.status === 'completed' || b.status === 'scheduled' ? 'emerald' : b.status === 'cancelled' ? 'red' : 'amber',
+      fields: [
+        { label: 'Reference Code', value: b.reference_code, mono: true },
+        { label: 'Full Name', value: b.full_name },
+        { label: 'Phone / WhatsApp', value: b.phone, mono: true },
+        { label: 'Email Address', value: b.email },
+        { label: 'Requested Lesson Type', value: b.lesson_type },
+        { label: 'Pickup Location', value: b.pickup_location },
+        { label: 'Preferred Date', value: b.preferred_date || 'Flexible' },
+        { label: 'Preferred Time Slot', value: b.preferred_time || 'Flexible' },
+        { label: 'Status', value: String(b.status || 'new').toUpperCase() },
+        { label: 'Submitted From', value: b.source_page || '/book-lessons', mono: true },
+        { label: 'Submitted At', value: b.created_at, mono: true },
+        { label: 'Last Updated', value: b.updated_at || b.created_at, mono: true },
+      ],
+      sections: [
+        ...(b.additional_info ? [{ title: 'Customer Additional Information', content: b.additional_info }] : []),
+        { title: 'Internal Instructor Notes', content: b.internal_notes || 'No internal notes recorded yet.' },
+      ],
+      actions: [
+        ...(cleanPhone ? [{ label: `Call ${b.phone}`, href: `tel:${cleanPhone}`, tone: 'navy' as const }] : []),
+        ...(b.email ? [{ label: 'Email Customer', href: `mailto:${b.email}`, tone: 'outline' as const }] : []),
+      ],
+    });
+  };
+
+  const openEnquiryDetail = (eq: any) => {
+    const cleanPhone = String(eq.phone || '').replace(/[^0-9+]/g, '');
+    setActiveDetail({
+      badge: `Contact Enquiry #${eq.id}`,
+      title: eq.full_name,
+      subtitle: `${eq.interested_service || 'General Enquiry'} · ${eq.location || 'Harrogate'}`,
+      statusLabel: eq.status,
+      statusTone: eq.status === 'resolved' ? 'emerald' : eq.status === 'archived' ? 'slate' : 'amber',
+      fields: [
+        { label: 'Enquiry ID', value: `#${eq.id}`, mono: true },
+        { label: 'Full Name', value: eq.full_name },
+        { label: 'Email Address', value: eq.email },
+        { label: 'Phone Number', value: eq.phone, mono: true },
+        { label: 'Interested Service', value: eq.interested_service || 'General' },
+        { label: 'Customer Location', value: eq.location || 'Not stated' },
+        { label: 'Source Page', value: eq.source_page || '/contact', mono: true },
+        { label: 'Received At', value: eq.created_at, mono: true },
+      ],
+      sections: [
+        { title: 'Full Customer Message', content: eq.message },
+        { title: 'Internal Notes', content: eq.internal_notes || 'No internal notes recorded yet.' },
+      ],
+      actions: [
+        ...(cleanPhone ? [{ label: `Call ${eq.phone}`, href: `tel:${cleanPhone}`, tone: 'navy' as const }] : []),
+        ...(eq.email ? [{ label: 'Reply via Email', href: `mailto:${eq.email}`, tone: 'primary' as const }] : []),
+      ],
+    });
+  };
+
+  const openSystemDetail = () => {
+    if (!overview) return;
+    setActiveDetail({
+      badge: 'Live System & Database',
+      title: 'Novus Driving School Platform Status',
+      subtitle: overview.system?.engine || 'SQLite',
+      statusLabel: 'Healthy & Connected',
+      statusTone: 'emerald',
+      fields: [
+        { label: 'Database Engine', value: overview.system?.engine || 'SQLite' },
+        { label: 'Database Target', value: overview.system?.dbPath || '', mono: true, fullWidth: true },
+        { label: 'Node.js Runtime', value: overview.system?.nodeVersion || '', mono: true },
+        { label: 'Process Uptime', value: `${overview.system?.uptimeSeconds || 0}s` },
+        { label: 'Published 20 km Locations', value: `${overview.stats.publishedLocations} / ${overview.stats.totalLocations}` },
+        { label: 'Published Services', value: `${overview.stats.publishedServices} / ${overview.stats.totalServices}` },
+        { label: 'Verified Reviews', value: String(overview.stats.publishedReviews) },
+        { label: 'Published FAQs', value: String(overview.stats.totalFaqs) },
+        { label: 'HD Media Assets', value: String(overview.stats.totalMedia) },
+        { label: 'Core Pages / SEO Routes', value: `${overview.stats.totalPages || 5} pages · ${overview.stats.totalSeoRoutes || 8} SEO profiles` },
+      ],
+      actions: [
+        { label: 'Open XML Sitemap', href: '/sitemap.xml', tone: 'outline' },
+        { label: 'API Health JSON', href: '/api/health', tone: 'navy' },
+      ],
+    });
+  };
 
   useEffect(() => {
     if (!checking && !admin) navigate('/admin/login', { replace: true });
@@ -211,74 +304,123 @@ export function AdminDashboardPage() {
             </div>
           </header>
 
-          <main className="p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-6">
+          <main key={tab} className="p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-6 animate-admin-rise">
             {/* OVERVIEW */}
             {tab === 'overview' && overview && (
               <div className="space-y-6">
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="bg-white rounded-2xl border border-slate-200 p-5">
-                    <div className="text-xs font-bold text-slate-500">Booking Requests</div>
-                    <div className="text-3xl font-extrabold text-[#020A2E] mt-1 tabular-nums">{overview.stats.totalBookings}</div>
-                    <div className="text-xs text-[#BB0F0D] font-bold mt-1">{overview.stats.newBookings} new</div>
-                  </div>
-                  <div className="bg-white rounded-2xl border border-slate-200 p-5">
-                    <div className="text-xs font-bold text-slate-500">Contact Enquiries</div>
-                    <div className="text-3xl font-extrabold text-[#020A2E] mt-1 tabular-nums">{overview.stats.totalEnquiries}</div>
-                    <div className="text-xs text-[#BB0F0D] font-bold mt-1">{overview.stats.newEnquiries} unread</div>
-                  </div>
-                  <div className="bg-white rounded-2xl border border-slate-200 p-5">
-                    <div className="text-xs font-bold text-slate-500">Published 20 km Areas</div>
-                    <div className="text-3xl font-extrabold text-[#020A2E] mt-1 tabular-nums">{overview.stats.publishedLocations}</div>
-                    <div className="text-xs text-emerald-700 font-bold mt-1">of {overview.stats.totalLocations} verified</div>
-                  </div>
-                  <div className="bg-white rounded-2xl border border-slate-200 p-5">
-                    <div className="text-xs font-bold text-slate-500">Services &amp; Reviews</div>
-                    <div className="text-3xl font-extrabold text-[#020A2E] mt-1 tabular-nums">{overview.stats.publishedServices} / {overview.stats.publishedReviews}</div>
-                    <div className="text-xs text-slate-500 mt-1">SQLite DB: {overview.system.dbSizeKb} KB</div>
-                  </div>
-                </div>
+                <AdminAnalyticsCharts
+                  overview={overview}
+                  onNavigateTab={setTab}
+                  onInspectSystem={openSystemDetail}
+                />
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                  <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-2xs">
                     <div className="flex justify-between items-center">
                       <h3 className="font-extrabold text-sm text-[#020A2E]">Recent Booking Requests</h3>
-                      <button type="button" onClick={() => setTab('bookings')} className="text-xs font-bold text-[#BB0F0D] cursor-pointer">View all →</button>
+                      <button type="button" onClick={() => setTab('bookings')} className="text-xs font-bold text-[#BB0F0D] hover:underline cursor-pointer">View all →</button>
                     </div>
                     {overview.recentBookings.length === 0 ? (
                       <p className="text-xs text-slate-500">No booking requests submitted yet.</p>
                     ) : (
                       overview.recentBookings.map((b: any) => (
-                        <div key={b.id} className="p-3 rounded-xl bg-[#F7F8FA] text-xs flex justify-between items-center">
-                          <div>
-                            <div className="font-bold text-[#020A2E]">{b.full_name} · <span className="text-[#BB0F0D]">{b.reference_code}</span></div>
-                            <div className="text-slate-500">{b.lesson_type} · {b.pickup_location}</div>
+                        <div key={b.id} className="p-3 rounded-xl bg-[#F7F8FA] hover:bg-slate-100 transition-colors text-xs flex justify-between items-center gap-2">
+                          <div className="min-w-0">
+                            <div className="font-bold text-[#020A2E] truncate">{b.full_name} · <span className="text-[#BB0F0D] font-mono">{b.reference_code}</span></div>
+                            <div className="text-slate-500 truncate">{b.lesson_type} · {b.pickup_location}</div>
                           </div>
-                          <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold capitalize">{b.status}</span>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold capitalize">{b.status}</span>
+                            <button
+                              type="button"
+                              onClick={() => openBookingDetail(b)}
+                              className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-[#020A2E] hover:text-white text-[#020A2E] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                            >
+                              <Eye className="w-3 h-3" /> Details
+                            </button>
+                          </div>
                         </div>
                       ))
                     )}
                   </div>
 
-                  <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                  <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-2xs">
                     <div className="flex justify-between items-center">
                       <h3 className="font-extrabold text-sm text-[#020A2E]">Recent Enquiries</h3>
-                      <button type="button" onClick={() => setTab('enquiries')} className="text-xs font-bold text-[#BB0F0D] cursor-pointer">View all →</button>
+                      <button type="button" onClick={() => setTab('enquiries')} className="text-xs font-bold text-[#BB0F0D] hover:underline cursor-pointer">View all →</button>
                     </div>
                     {overview.recentEnquiries.length === 0 ? (
                       <p className="text-xs text-slate-500">No enquiries submitted yet.</p>
                     ) : (
                       overview.recentEnquiries.map((eq: any) => (
-                        <div key={eq.id} className="p-3 rounded-xl bg-[#F7F8FA] text-xs flex justify-between items-center">
-                          <div>
-                            <div className="font-bold text-[#020A2E]">{eq.full_name}</div>
-                            <div className="text-slate-500">{eq.interested_service || 'General'} · {eq.location || eq.phone}</div>
+                        <div key={eq.id} className="p-3 rounded-xl bg-[#F7F8FA] hover:bg-slate-100 transition-colors text-xs flex justify-between items-center gap-2">
+                          <div className="min-w-0">
+                            <div className="font-bold text-[#020A2E] truncate">{eq.full_name}</div>
+                            <div className="text-slate-500 truncate">{eq.interested_service || 'General'} · {eq.location || eq.phone}</div>
                           </div>
-                          <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold capitalize">{eq.status}</span>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold capitalize">{eq.status}</span>
+                            <button
+                              type="button"
+                              onClick={() => openEnquiryDetail(eq)}
+                              className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-[#020A2E] hover:text-white text-[#020A2E] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                            >
+                              <Eye className="w-3 h-3" /> Details
+                            </button>
+                          </div>
                         </div>
                       ))
                     )}
                   </div>
                 </div>
+
+                {/* Recent Activity Feed with View Details */}
+                {overview.recentLogs?.length > 0 && (
+                  <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-2.5 shadow-2xs">
+                    <div className="flex justify-between items-center">
+                      <h3 className="font-extrabold text-sm text-[#020A2E]">Recent Admin Activity Log</h3>
+                      <button type="button" onClick={() => setTab('backups')} className="text-xs font-bold text-[#BB0F0D] hover:underline cursor-pointer">Full Audit Log →</button>
+                    </div>
+                    <div className="divide-y divide-slate-100">
+                      {overview.recentLogs.slice(0, 6).map((log: any) => (
+                        <div key={log.id} className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <div className="min-w-0">
+                            <span className="font-bold text-[#020A2E]">{log.admin_email}</span>{' '}
+                            <span className="px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-bold uppercase text-slate-600 mx-1">{log.action}</span>
+                            <span className="text-slate-600">{log.details}</span>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="text-[11px] text-slate-400 font-mono">{log.created_at}</span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setActiveDetail({
+                                  badge: `Audit Log #${log.id}`,
+                                  title: `${log.action.toUpperCase()} · ${log.entity_type}`,
+                                  subtitle: log.admin_email,
+                                  statusLabel: log.action,
+                                  statusTone: 'navy',
+                                  fields: [
+                                    { label: 'Audit Entry ID', value: `#${log.id}`, mono: true },
+                                    { label: 'Admin Email', value: log.admin_email },
+                                    { label: 'Action', value: log.action },
+                                    { label: 'Entity Type', value: log.entity_type, mono: true },
+                                    { label: 'Entity ID', value: String(log.entity_id || '—'), mono: true },
+                                    { label: 'Timestamp', value: log.created_at, mono: true },
+                                  ],
+                                  sections: [{ title: 'Recorded Details', content: log.details || 'No extra details.' }],
+                                })
+                              }
+                              className="px-2 py-1 rounded-lg bg-[#F7F8FA] hover:bg-[#020A2E] hover:text-white text-[#020A2E] text-[11px] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                            >
+                              <Eye className="w-3 h-3" /> Details
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
@@ -302,6 +444,13 @@ export function AdminDashboardPage() {
                           <span className="text-slate-500 ml-2">{b.phone} · {b.email}</span>
                         </div>
                         <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openBookingDetail(b)}
+                            className="px-2.5 py-1.5 rounded-lg bg-[#F5F4F0] hover:bg-[#020A2E] hover:text-white text-[#020A2E] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                          >
+                            <Eye className="w-3.5 h-3.5" /> View Details
+                          </button>
                           <select
                             value={b.status}
                             onChange={async (e) => {
@@ -366,6 +515,13 @@ export function AdminDashboardPage() {
                           <span className="text-slate-500 ml-2">{eq.phone} · {eq.email}</span>
                         </div>
                         <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openEnquiryDetail(eq)}
+                            className="px-2.5 py-1.5 rounded-lg bg-[#F5F4F0] hover:bg-[#020A2E] hover:text-white text-[#020A2E] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                          >
+                            <Eye className="w-3.5 h-3.5" /> View Details
+                          </button>
                           <select
                             value={eq.status}
                             onChange={async (e) => {
@@ -405,17 +561,41 @@ export function AdminDashboardPage() {
               </div>
             )}
 
-            {tab === 'services' && <AdminServicesPanel onChanged={refreshSite} />}
-            {tab === 'locations' && <AdminLocationsPanel onChanged={refreshSite} />}
-            {tab === 'pages' && <AdminPagesPanel onChanged={refreshSite} />}
-            {tab === 'reviews' && <AdminReviewsPanel />}
-            {tab === 'faqs' && <AdminFaqsPanel />}
-            {tab === 'media' && <AdminMediaPanel />}
+            {tab === 'services' && <AdminServicesPanel onChanged={refreshSite} onViewDetail={setActiveDetail} />}
+            {tab === 'locations' && <AdminLocationsPanel onChanged={refreshSite} onViewDetail={setActiveDetail} />}
+            {tab === 'pages' && <AdminPagesPanel onChanged={refreshSite} onViewDetail={setActiveDetail} />}
+            {tab === 'reviews' && <AdminReviewsPanel onViewDetail={setActiveDetail} />}
+            {tab === 'faqs' && <AdminFaqsPanel onViewDetail={setActiveDetail} />}
+            {tab === 'media' && <AdminMediaPanel onViewDetail={setActiveDetail} />}
 
             {/* SETTINGS & BRANDING */}
             {tab === 'settings' && (
               <form onSubmit={handleSaveSettings} className="bg-white rounded-2xl border border-slate-200 p-6 space-y-5 text-xs">
-                <h2 className="text-xl font-extrabold text-[#020A2E]">Website Settings, Contact &amp; Branding</h2>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-xl font-extrabold text-[#020A2E]">Website Settings, Contact &amp; Branding</h2>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveDetail({
+                        badge: 'Global Configuration',
+                        title: settingsForm.business_name || 'Novus Driving School',
+                        subtitle: settingsForm.site_url || '',
+                        statusLabel: 'Active Live Config',
+                        statusTone: 'emerald',
+                        imageUrl: settingsForm.logo_url || '/images/novus-logo.png',
+                        liveUrl: '/',
+                        fields: Object.entries(settingsForm).map(([k, v]) => ({
+                          label: k.replace(/_/g, ' '),
+                          value: v,
+                          mono: k.includes('url') || k.includes('phone') || k.includes('color') || k.includes('lat') || k.includes('lng'),
+                        })),
+                      })
+                    }
+                    className="px-3.5 py-2 rounded-xl bg-[#F5F4F0] hover:bg-[#020A2E] hover:text-white text-[#020A2E] font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <Eye className="w-3.5 h-3.5" /> View All Settings Details
+                  </button>
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {[
                     ['business_name', 'Business Name'],
@@ -473,7 +653,37 @@ export function AdminDashboardPage() {
                   <h3 className="font-extrabold text-sm text-[#020A2E]">Per-Route SEO Titles &amp; Meta Descriptions</h3>
                   {seoData.metadata.map((m) => (
                     <div key={m.id} className="p-3 rounded-xl bg-[#F7F8FA] space-y-2">
-                      <div className="font-mono font-bold text-[#BB0F0D]">{m.route_path}</div>
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="font-mono font-bold text-[#BB0F0D]">{m.route_path}</div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActiveDetail({
+                              badge: 'SEO Route Profile',
+                              title: m.route_path,
+                              subtitle: m.canonical_url || m.route_path,
+                              statusLabel: m.robots || 'index,follow',
+                              statusTone: 'emerald',
+                              imageUrl: m.og_image || undefined,
+                              liveUrl: m.route_path,
+                              fields: [
+                                { label: 'Route Path', value: m.route_path, mono: true },
+                                { label: 'Robots Directive', value: m.robots || 'index,follow', mono: true },
+                                { label: 'Title Length', value: `${(m.seo_title || '').length} chars (ideal: 50–65)` },
+                                { label: 'Meta Desc Length', value: `${(m.meta_description || '').length} chars (ideal: 120–160)` },
+                                { label: 'Canonical URL', value: m.canonical_url || '', mono: true, fullWidth: true },
+                                { label: 'SEO Title', value: m.seo_title || '', fullWidth: true },
+                                { label: 'Meta Description', value: m.meta_description || '', fullWidth: true },
+                                { label: 'OG Title', value: m.og_title || '', fullWidth: true },
+                                { label: 'OG Description', value: m.og_description || '', fullWidth: true },
+                              ],
+                            })
+                          }
+                          className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-[#020A2E] hover:text-white text-[#020A2E] text-[11px] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                        >
+                          <Eye className="w-3 h-3" /> View Details
+                        </button>
+                      </div>
                       <input
                         defaultValue={m.seo_title}
                         onBlur={async (e) => {
@@ -570,11 +780,36 @@ export function AdminDashboardPage() {
                     </form>
                     <div className="space-y-2 pt-2 border-t border-slate-100">
                       {users.map((u) => (
-                        <div key={u.id} className="flex justify-between items-center p-2.5 rounded-lg bg-[#F7F8FA]">
+                        <div key={u.id} className="flex justify-between items-center p-2.5 rounded-lg bg-[#F7F8FA] gap-2">
                           <div><b>{u.name}</b> ({u.email}) · <span className="uppercase text-[10px] font-bold">{u.role}</span></div>
-                          {u.id !== admin.id && (
-                            <button type="button" onClick={async () => { await apiRequest(`/api/admin/users/${u.id}`, { method: 'DELETE' }); loadTabData('users'); }} className="text-red-600 cursor-pointer"><Trash2 className="w-3.5 h-3.5" /></button>
-                          )}
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setActiveDetail({
+                                  badge: `Admin Account · ${u.role}`,
+                                  title: u.name,
+                                  subtitle: u.email,
+                                  statusLabel: u.is_active ? 'Active' : 'Inactive',
+                                  statusTone: u.is_active ? 'emerald' : 'red',
+                                  fields: [
+                                    { label: 'User ID', value: `#${u.id}`, mono: true },
+                                    { label: 'Full Name', value: u.name },
+                                    { label: 'Email', value: u.email },
+                                    { label: 'Role', value: u.role.toUpperCase() },
+                                    { label: 'Last Login', value: u.last_login_at || 'Never', mono: true },
+                                    { label: 'Created At', value: u.created_at || '', mono: true },
+                                  ],
+                                })
+                              }
+                              className="px-2 py-1 rounded-md bg-white border border-slate-200 hover:bg-[#020A2E] hover:text-white text-[#020A2E] text-[11px] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                            >
+                              <Eye className="w-3 h-3" /> Details
+                            </button>
+                            {u.id !== admin.id && (
+                              <button type="button" onClick={async () => { await apiRequest(`/api/admin/users/${u.id}`, { method: 'DELETE' }); loadTabData('users'); }} className="text-red-600 cursor-pointer"><Trash2 className="w-3.5 h-3.5" /></button>
+                            )}
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -606,14 +841,39 @@ export function AdminDashboardPage() {
                     <p className="text-slate-500">No backups created yet. Click the button above to snapshot the SQLite database.</p>
                   ) : (
                     backups.map((b) => (
-                      <div key={b.filename} className="flex justify-between items-center p-3 rounded-xl bg-[#F7F8FA]">
+                      <div key={b.filename} className="flex justify-between items-center p-3 rounded-xl bg-[#F7F8FA] gap-2">
                         <div>
                           <div className="font-mono font-bold text-[#020A2E]">{b.filename}</div>
                           <div className="text-slate-500">{Math.round(b.sizeBytes / 1024)} KB · {b.createdAt}</div>
                         </div>
-                        <a href={`/api/admin/backups/${encodeURIComponent(b.filename)}`} className="px-3 py-1.5 rounded-lg bg-[#020A2E] text-white font-bold inline-flex items-center gap-1">
-                          <Download className="w-3.5 h-3.5" /> Download
-                        </a>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setActiveDetail({
+                                badge: 'Database Snapshot',
+                                title: b.filename,
+                                statusLabel: 'Ready to Download',
+                                statusTone: 'emerald',
+                                fields: [
+                                  { label: 'Snapshot Filename', value: b.filename, mono: true, fullWidth: true },
+                                  { label: 'File Size', value: `${Math.round(b.sizeBytes / 1024)} KB (${b.sizeBytes.toLocaleString()} bytes)` },
+                                  { label: 'Created At', value: b.createdAt, mono: true },
+                                  { label: 'Engine', value: statusData?.engine || 'SQLite' },
+                                ],
+                                actions: [
+                                  { label: 'Download Snapshot', href: `/api/admin/backups/${encodeURIComponent(b.filename)}`, tone: 'primary' },
+                                ],
+                              })
+                            }
+                            className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-[#020A2E] hover:text-white text-[#020A2E] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                          >
+                            <Eye className="w-3.5 h-3.5" /> Details
+                          </button>
+                          <a href={`/api/admin/backups/${encodeURIComponent(b.filename)}`} className="px-3 py-1.5 rounded-lg bg-[#020A2E] text-white font-bold inline-flex items-center gap-1">
+                            <Download className="w-3.5 h-3.5" /> Download
+                          </a>
+                        </div>
                       </div>
                     ))
                   )}
@@ -622,10 +882,36 @@ export function AdminDashboardPage() {
                 {statusData?.auditLogs?.length > 0 && (
                   <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-2">
                     <h3 className="font-extrabold text-sm text-[#020A2E]">Recent Admin Audit Log</h3>
-                    {statusData.auditLogs.slice(0, 10).map((log: any) => (
-                      <div key={log.id} className="flex justify-between text-[11px] py-1.5 border-b border-slate-100">
+                    {statusData.auditLogs.slice(0, 15).map((log: any) => (
+                      <div key={log.id} className="flex flex-wrap justify-between items-center gap-2 text-[11px] py-2 border-b border-slate-100">
                         <span><b>{log.admin_email}</b> · {log.action} <code>{log.entity_type}</code> — {log.details}</span>
-                        <span className="text-slate-400">{log.created_at}</span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-slate-400 font-mono">{log.created_at}</span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setActiveDetail({
+                                badge: `Audit Log #${log.id}`,
+                                title: `${log.action.toUpperCase()} · ${log.entity_type}`,
+                                subtitle: log.admin_email,
+                                statusLabel: log.action,
+                                statusTone: 'navy',
+                                fields: [
+                                  { label: 'Audit ID', value: `#${log.id}`, mono: true },
+                                  { label: 'Admin Email', value: log.admin_email },
+                                  { label: 'Action', value: log.action },
+                                  { label: 'Entity Type', value: log.entity_type, mono: true },
+                                  { label: 'Entity ID', value: String(log.entity_id || '—'), mono: true },
+                                  { label: 'Timestamp', value: log.created_at, mono: true },
+                                ],
+                                sections: [{ title: 'Recorded Details', content: log.details || 'No extra details.' }],
+                              })
+                            }
+                            className="px-2 py-0.5 rounded bg-[#F7F8FA] hover:bg-[#020A2E] hover:text-white text-[#020A2E] font-bold inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <Eye className="w-3 h-3" /> Details
+                          </button>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -635,6 +921,9 @@ export function AdminDashboardPage() {
           </main>
         </div>
       </div>
+
+      {/* Global Slide-Over Complete Detail Inspector */}
+      <DetailDrawer detail={activeDetail} onClose={() => setActiveDetail(null)} />
     </>
   );
 }

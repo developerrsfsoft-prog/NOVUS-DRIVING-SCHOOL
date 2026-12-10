@@ -1,0 +1,15 @@
+node_modules
+frontend/node_modules
+backend/node_modules
+frontend/dist
+database
+backups
+uploads
+tests
+documentation
+scripts
+.env
+.env.local
+.vercel
+*.log
+.git

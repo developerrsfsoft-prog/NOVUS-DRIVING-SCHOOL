@@ -26,15 +26,15 @@ export function clearSessionCookie(res) {
   res.clearCookie(SESSION_COOKIE_NAME, { path: '/' });
 }
 
-export function requireAdmin(req, res, next) {
+export async function requireAdmin(req, res, next) {
   try {
     const token = req.cookies?.[SESSION_COOKIE_NAME];
     if (!token) {
       return res.status(401).json({ error: 'Authentication required' });
     }
     const payload = jwt.verify(token, env.jwtSecret);
-    const db = getDb();
-    const admin = db.get(
+    const db = await getDb();
+    const admin = await db.get(
       'SELECT id, name, email, role, is_active FROM admins WHERE id = ?',
       payload.sub
     );
@@ -58,10 +58,10 @@ export function requireRole(...roles) {
   };
 }
 
-export function logAdminAction(req, action, entityType, entityId = '', details = '') {
+export async function logAdminAction(req, action, entityType, entityId = '', details = '') {
   try {
-    const db = getDb();
-    db.run(
+    const db = await getDb();
+    await db.run(
       'INSERT INTO audit_logs (admin_id, admin_email, action, entity_type, entity_id, details) VALUES (?, ?, ?, ?, ?, ?)',
       req.admin?.id ?? null,
       req.admin?.email ?? '',

@@ -1,10 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { Copy, Edit3, Plus, Save, Star, Trash2, Upload, X } from 'lucide-react';
+import { Copy, Edit3, Eye, Plus, Save, Star, Trash2, Upload, X } from 'lucide-react';
 import { apiRequest } from '../../api/client';
+import type { DetailPayload } from '../../components/admin/DetailDrawer';
 import type { FaqItem, PageRecord, ReviewItem, ServiceItem } from '../../types';
 
 // ================= SERVICES MANAGER =================
-export function AdminServicesPanel({ onChanged }: { onChanged: () => void }) {
+export function AdminServicesPanel({
+  onChanged,
+  onViewDetail,
+}: {
+  onChanged: () => void;
+  onViewDetail: (detail: DetailPayload) => void;
+}) {
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [editing, setEditing] = useState<Partial<ServiceItem> | null>(null);
   const [msg, setMsg] = useState('');
@@ -113,7 +120,45 @@ export function AdminServicesPanel({ onChanged }: { onChanged: () => void }) {
                 {s.is_published ? 'Published' : 'Hidden'}
               </button>
             </div>
-            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 text-xs">
+            <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-100 text-xs">
+              <button
+                type="button"
+                onClick={() =>
+                  onViewDetail({
+                    badge: `Service · ${s.category}`,
+                    title: s.name,
+                    subtitle: `/driving-lessons/${s.slug}`,
+                    statusLabel: s.is_published ? 'Published' : 'Hidden',
+                    statusTone: s.is_published ? 'emerald' : 'slate',
+                    imageUrl: s.image_url,
+                    imageAlt: s.image_alt || s.name,
+                    liveUrl: s.is_published ? `/driving-lessons/${s.slug}` : undefined,
+                    fields: [
+                      { label: 'Service Name', value: s.name },
+                      { label: 'Short Title', value: s.short_title },
+                      { label: 'Category', value: s.category },
+                      { label: 'Badge', value: s.badge },
+                      { label: 'Vehicle Info', value: s.vehicle_info },
+                      { label: 'Pricing Note', value: s.price_note },
+                      { label: 'URL Slug', value: `/driving-lessons/${s.slug}`, mono: true },
+                      { label: 'Display Order', value: String(s.display_order) },
+                      { label: 'SEO Title', value: s.seo_title, fullWidth: true },
+                      { label: 'Meta Description', value: s.meta_description, fullWidth: true },
+                    ],
+                    sections: [
+                      { title: 'Summary', content: s.summary },
+                      { title: 'Full Service Description', content: s.description },
+                      ...(s.highlights?.length ? [{ title: 'Key Highlights', items: s.highlights }] : []),
+                      ...(s.curriculum?.length ? [{ title: 'Lesson Curriculum', items: s.curriculum.map((c) => `${c.stage}: ${c.detail}`) }] : []),
+                      ...(s.faqs?.length ? [{ title: 'Service FAQs', faqs: s.faqs }] : []),
+                    ],
+                    actions: [{ label: 'Edit Service', tone: 'primary', onClick: () => setEditing(s) }],
+                  })
+                }
+                className="px-3 py-1.5 rounded-lg bg-[#F5F4F0] hover:bg-[#C8102E] hover:text-white text-[#020A2E] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+              >
+                <Eye className="w-3.5 h-3.5" /> View Details
+              </button>
               <button type="button" onClick={() => setEditing(s)} className="px-3 py-1.5 rounded-lg bg-[#020A2E] text-white font-bold inline-flex items-center gap-1 cursor-pointer"><Edit3 className="w-3.5 h-3.5" /> Edit</button>
               <button type="button" onClick={() => remove(s)} className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-red-600 hover:bg-red-50 cursor-pointer"><Trash2 className="w-3.5 h-3.5" /></button>
             </div>
@@ -125,7 +170,13 @@ export function AdminServicesPanel({ onChanged }: { onChanged: () => void }) {
 }
 
 // ================= PAGES MANAGER (Homepage, About, Legal) =================
-export function AdminPagesPanel({ onChanged }: { onChanged: () => void }) {
+export function AdminPagesPanel({
+  onChanged,
+  onViewDetail,
+}: {
+  onChanged: () => void;
+  onViewDetail: (detail: DetailPayload) => void;
+}) {
   const [pages, setPages] = useState<PageRecord[]>([]);
   const [selected, setSelected] = useState<PageRecord | null>(null);
   const [msg, setMsg] = useState('');
@@ -150,17 +201,49 @@ export function AdminPagesPanel({ onChanged }: { onChanged: () => void }) {
     <div className="space-y-4">
       <h2 className="text-xl font-extrabold text-[#020A2E]">Homepage, About &amp; Legal Page Manager</h2>
       {msg && <div className="p-3 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-bold">{msg}</div>}
-      <div className="flex flex-wrap gap-2">
-        {pages.map((p) => (
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-2">
+          {pages.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => setSelected(p)}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition-all ${selected?.id === p.id ? 'bg-[#020A2E] text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-700 hover:border-[#020A2E]'}`}
+            >
+              /{p.slug}
+            </button>
+          ))}
+        </div>
+        {selected && (
           <button
-            key={p.id}
             type="button"
-            onClick={() => setSelected(p)}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer ${selected?.id === p.id ? 'bg-[#020A2E] text-white' : 'bg-white border border-slate-200 text-slate-700'}`}
+            onClick={() =>
+              onViewDetail({
+                badge: 'CMS Page',
+                title: selected.title,
+                subtitle: selected.slug === 'home' ? '/' : `/${selected.slug}`,
+                statusLabel: selected.is_published ? 'Published' : 'Draft',
+                statusTone: selected.is_published ? 'emerald' : 'amber',
+                imageUrl: selected.hero_image || undefined,
+                liveUrl: selected.slug === 'home' ? '/' : `/${selected.slug}`,
+                fields: [
+                  { label: 'Page Slug', value: `/${selected.slug}`, mono: true },
+                  { label: 'Hero Badge', value: selected.hero_badge || 'None' },
+                  { label: 'SEO Title', value: selected.seo_title || '', fullWidth: true },
+                  { label: 'Meta Description', value: selected.meta_description || '', fullWidth: true },
+                  { label: 'Hero Image Path', value: selected.hero_image || 'None', mono: true, fullWidth: true },
+                ],
+                sections: [
+                  ...(selected.subtitle ? [{ title: 'Subtitle / Lead Copy', content: selected.subtitle }] : []),
+                  ...(selected.body_html ? [{ title: 'Page Body HTML Source', html: selected.body_html }] : []),
+                ],
+              })
+            }
+            className="px-3.5 py-2 rounded-xl bg-[#F5F4F0] hover:bg-[#C8102E] hover:text-white text-[#020A2E] text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
           >
-            /{p.slug}
+            <Eye className="w-3.5 h-3.5" /> View Page Details
           </button>
-        ))}
+        )}
       </div>
       {selected && (
         <form onSubmit={save} className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 text-xs">
@@ -208,7 +291,7 @@ export function AdminPagesPanel({ onChanged }: { onChanged: () => void }) {
 }
 
 // ================= REVIEWS MANAGER =================
-export function AdminReviewsPanel() {
+export function AdminReviewsPanel({ onViewDetail }: { onViewDetail: (detail: DetailPayload) => void }) {
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
   const [form, setForm] = useState({ author_name: '', source: 'Google Maps', rating: 5, review_text: '', owner_reply: '', location_tag: 'Harrogate' });
   const [showAdd, setShowAdd] = useState(false);
@@ -276,6 +359,34 @@ export function AdminReviewsPanel() {
               <p className="text-xs text-slate-600">{r.review_text}</p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() =>
+                  onViewDetail({
+                    badge: `Verified Review · ${r.source}`,
+                    title: r.author_name,
+                    subtitle: `${r.rating} / 5 Stars · ${r.location_tag || 'Harrogate'}`,
+                    statusLabel: r.is_published ? 'Approved & Live' : 'Unpublished',
+                    statusTone: r.is_published ? 'emerald' : 'slate',
+                    liveUrl: '/reviews',
+                    fields: [
+                      { label: 'Reviewer Name', value: r.author_name },
+                      { label: 'Source Platform', value: r.source },
+                      { label: 'Star Rating', value: `${'★'.repeat(r.rating)} (${r.rating}/5)` },
+                      { label: 'Date / Label', value: r.review_date_label || 'Verified Review' },
+                      { label: 'Service Tag', value: r.service_tag || 'General Tuition' },
+                      { label: 'Location Tag', value: r.location_tag || 'Harrogate' },
+                    ],
+                    sections: [
+                      { title: 'Customer Review Text', content: r.review_text },
+                      ...(r.owner_reply ? [{ title: 'Instructor / Owner Reply', content: r.owner_reply }] : []),
+                    ],
+                  })
+                }
+                className="px-2.5 py-1.5 rounded-lg bg-[#F5F4F0] hover:bg-[#020A2E] hover:text-white text-[#020A2E] text-[11px] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+              >
+                <Eye className="w-3.5 h-3.5" /> View Details
+              </button>
               <button type="button" onClick={() => toggle(r)} className={`px-3 py-1 rounded-full text-[11px] font-bold cursor-pointer ${r.is_published ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}`}>
                 {r.is_published ? 'Approved' : 'Unpublished'}
               </button>
@@ -289,7 +400,7 @@ export function AdminReviewsPanel() {
 }
 
 // ================= FAQ MANAGER =================
-export function AdminFaqsPanel() {
+export function AdminFaqsPanel({ onViewDetail }: { onViewDetail: (detail: DetailPayload) => void }) {
   const [faqs, setFaqs] = useState<FaqItem[]>([]);
   const [form, setForm] = useState({ category: 'Getting Started', question: '', answer: '', is_featured: true });
   const [showAdd, setShowAdd] = useState(false);
@@ -340,6 +451,31 @@ export function AdminFaqsPanel() {
               <div className="text-xs text-slate-600 mt-1">{f.answer}</div>
             </div>
             <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() =>
+                  onViewDetail({
+                    badge: `FAQ · ${f.category}`,
+                    title: f.question,
+                    statusLabel: f.is_published ? 'Live' : 'Hidden',
+                    statusTone: f.is_published ? 'emerald' : 'slate',
+                    liveUrl: '/faqs',
+                    fields: [
+                      { label: 'FAQ ID', value: `#${f.id}`, mono: true },
+                      { label: 'Category', value: f.category },
+                      { label: 'Featured on Homepage', value: f.is_featured ? 'Yes (Featured)' : 'No' },
+                      { label: 'Display Order', value: String(f.display_order) },
+                    ],
+                    sections: [
+                      { title: 'Question', content: f.question },
+                      { title: 'Complete Answer', content: f.answer },
+                    ],
+                  })
+                }
+                className="px-2.5 py-1.5 rounded-lg bg-[#F5F4F0] hover:bg-[#020A2E] hover:text-white text-[#020A2E] text-[11px] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+              >
+                <Eye className="w-3.5 h-3.5" /> View Details
+              </button>
               <button type="button" onClick={() => toggle(f)} className={`px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer ${f.is_published ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}`}>
                 {f.is_published ? 'Live' : 'Hidden'}
               </button>
@@ -353,7 +489,7 @@ export function AdminFaqsPanel() {
 }
 
 // ================= MEDIA LIBRARY =================
-export function AdminMediaPanel() {
+export function AdminMediaPanel({ onViewDetail }: { onViewDetail: (detail: DetailPayload) => void }) {
   const [items, setItems] = useState<any[]>([]);
   const [altText, setAltText] = useState('');
   const [uploading, setUploading] = useState(false);
@@ -410,15 +546,45 @@ export function AdminMediaPanel() {
             <div className="p-3 text-xs space-y-2">
               <div className="font-bold text-[#020A2E] truncate">{m.original_name}</div>
               <div className="text-[11px] text-slate-500 font-mono truncate">{m.url}</div>
-              <div className="flex justify-between items-center pt-1">
+              <div className="flex justify-between items-center pt-1 gap-2">
                 <button
                   type="button"
-                  onClick={() => { navigator.clipboard?.writeText(m.url); setMsg(`Copied ${m.url}`); }}
-                  className="inline-flex items-center gap-1 text-[#020A2E] font-bold hover:text-[#BB0F0D] cursor-pointer"
+                  onClick={() =>
+                    onViewDetail({
+                      badge: `Media · ${m.category || 'general'}`,
+                      title: m.original_name,
+                      subtitle: m.url,
+                      statusLabel: m.mime_type,
+                      statusTone: 'navy',
+                      imageUrl: m.url,
+                      imageAlt: m.alt_text,
+                      liveUrl: m.url.startsWith('/') ? m.url : undefined,
+                      fields: [
+                        { label: 'Media ID', value: `#${m.id}`, mono: true },
+                        { label: 'Filename', value: m.filename, mono: true },
+                        { label: 'MIME Type', value: m.mime_type, mono: true },
+                        { label: 'File Size', value: m.size_bytes ? `${Math.round(m.size_bytes / 1024)} KB (${m.size_bytes.toLocaleString()} bytes)` : 'Static CDN Asset' },
+                        { label: 'Category', value: m.category || 'general' },
+                        { label: 'Uploaded / Synced', value: m.created_at || '' },
+                        { label: 'Public URL', value: m.url, mono: true, fullWidth: true },
+                        { label: 'Alt Attribute', value: m.alt_text || '', fullWidth: true },
+                      ],
+                    })
+                  }
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#F5F4F0] hover:bg-[#020A2E] hover:text-white text-[#020A2E] font-bold transition-colors cursor-pointer"
                 >
-                  <Copy className="w-3.5 h-3.5" /> Copy URL
+                  <Eye className="w-3.5 h-3.5" /> View Details
                 </button>
-                <button type="button" onClick={() => del(m.id)} className="text-red-600 cursor-pointer"><Trash2 className="w-3.5 h-3.5" /></button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => { navigator.clipboard?.writeText(m.url); setMsg(`Copied ${m.url}`); }}
+                    className="inline-flex items-center gap-1 text-[#020A2E] font-bold hover:text-[#BB0F0D] cursor-pointer"
+                  >
+                    <Copy className="w-3.5 h-3.5" /> Copy
+                  </button>
+                  <button type="button" onClick={() => del(m.id)} className="text-red-600 cursor-pointer"><Trash2 className="w-3.5 h-3.5" /></button>
+                </div>
               </div>
             </div>
           </div>

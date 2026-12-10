@@ -38,7 +38,7 @@ export function AdminLoginPage() {
         <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 p-8 sm:p-10 space-y-6">
           <div className="text-center space-y-3">
             <div className="flex justify-center">
-              <NovusLogo height={44} />
+              <NovusLogo height={64} />
             </div>
             <h1 className="text-2xl font-extrabold text-[#020A2E]">Admin Dashboard Login</h1>
             <p className="text-xs text-slate-500">

@@ -91,9 +91,9 @@ for (const [width, height, mobile] of viewports) {
   if (!noOverflow) allPass = false;
   console.log(`${noOverflow ? 'PASS' : 'FAIL'} [CDP Responsive ${width}x${height}] scrollWidth=${metrics.scrollWidth}px <= innerWidth=${metrics.innerWidth}px`);
 
-  if (width === 390 || width === 360) {
+  if (width === 390 || width === 360 || width === 1366) {
     const shot = await send('Page.captureScreenshot', { format: 'png' });
-    fs.writeFileSync(path.join(shotDir, `cdp-mobile-${width}x${height}.png`), Buffer.from(shot.data, 'base64'));
+    fs.writeFileSync(path.join(shotDir, `cdp-ui-${width}x${height}.png`), Buffer.from(shot.data, 'base64'));
   }
 }
 

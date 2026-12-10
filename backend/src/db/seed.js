@@ -9,15 +9,38 @@ import { buildLocationPageContent } from './locationContent.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-export function runSeed({ force = false } = {}) {
-  runMigrations();
-  const db = getDb();
+export async function runSeed({ force = false } = {}) {
+  await runMigrations();
+  const db = await getDb();
+
+  if (!force) {
+    const counts = await db.get(
+      `SELECT
+        (SELECT COUNT(*) FROM admins) as a,
+        (SELECT COUNT(*) FROM locations) as l,
+        (SELECT COUNT(*) FROM services) as s,
+        (SELECT COUNT(*) FROM reviews) as r,
+        (SELECT COUNT(*) FROM faqs) as f,
+        (SELECT COUNT(*) FROM seo_metadata) as seo`
+    );
+    if (
+      counts &&
+      Number(counts.a) > 0 &&
+      Number(counts.l) >= 76 &&
+      Number(counts.s) >= 6 &&
+      Number(counts.r) >= 6 &&
+      Number(counts.f) >= 10 &&
+      Number(counts.seo) >= 8
+    ) {
+      return;
+    }
+  }
 
   // 1. Seed Default Admin (only if no admins exist)
-  const adminCount = db.get('SELECT COUNT(*) as c FROM admins').c;
+  const adminCount = Number((await db.get('SELECT COUNT(*) as c FROM admins'))?.c || 0);
   if (adminCount === 0) {
     const hash = bcrypt.hashSync(env.adminPassword, 12);
-    db.run(
+    await db.run(
       'INSERT INTO admins (name, email, password_hash, role, is_active) VALUES (?, ?, ?, ?, 1)',
       env.adminName,
       env.adminEmail.toLowerCase(),
@@ -56,7 +79,7 @@ export function runSeed({ force = false } = {}) {
     ['hours_sunday', 'Closed', 'hours'],
     ['brand_primary_color', '#020A2E', 'branding'],
     ['brand_accent_color', '#BB0F0D', 'branding'],
-    ['logo_url', '', 'branding'],
+    ['logo_url', '/images/novus-logo.png', 'branding'],
     ['site_url', env.siteUrl, 'seo'],
     ['default_seo_title', 'Novus Driving School | Manual & Automatic Driving Lessons in Harrogate & Knaresborough', 'seo'],
     ['default_meta_description', '5.0★ Google-rated driving school on Leeds Rd, Harrogate (HG2 8AY). Manual Renault Captur & automatic Vauxhall Corsa tuition for beginners and refresher drivers across Harrogate, Knaresborough & nearby Yorkshire communities.', 'seo'],
@@ -66,7 +89,7 @@ export function runSeed({ force = false } = {}) {
   ];
 
   for (const [k, v, cat] of defaultSettings) {
-    db.run(
+    await db.run(
       'INSERT OR IGNORE INTO website_settings (key, value, category) VALUES (?, ?, ?)',
       k,
       v,
@@ -187,7 +210,7 @@ export function runSeed({ force = false } = {}) {
   ];
 
   for (const p of pagesSeed) {
-    db.run(
+    await db.run(
       `INSERT OR IGNORE INTO pages (slug, title, subtitle, hero_badge, hero_image, content_json, body_html, seo_title, meta_description, is_published)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
       p.slug, p.title, p.subtitle, p.hero_badge, p.hero_image, p.content_json, p.body_html, p.seo_title, p.meta_description
@@ -403,7 +426,7 @@ export function runSeed({ force = false } = {}) {
   ];
 
   for (const s of servicesSeed) {
-    db.run(
+    await db.run(
       `INSERT OR IGNORE INTO services
         (slug, name, short_title, category, badge, summary, description, vehicle_info, highlights_json, curriculum_json, faqs_json, price_note, image_url, image_alt, seo_title, meta_description, display_order, is_featured, is_published)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -422,10 +445,9 @@ export function runSeed({ force = false } = {}) {
 
     for (const loc of eligible) {
       const slug = loc.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-      // Publish all verified communities strictly within 20.0 km straight-line of Harrogate HG2 8AY
       const isPublished = 1;
 
-      db.run(
+      await db.run(
         `INSERT OR IGNORE INTO locations
           (location_code, slug, name, location_type, county, postcode, latitude, longitude, distance_km, direction, tier, is_within_20km, main_keyword, supporting_keywords, is_published)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)`,
@@ -434,13 +456,13 @@ export function runSeed({ force = false } = {}) {
         loc.mainKeyword, loc.supportingKeywords, isPublished
       );
 
-      const savedLoc = db.get('SELECT * FROM locations WHERE slug = ?', slug);
+      const savedLoc = await db.get('SELECT * FROM locations WHERE slug = ?', slug);
       if (savedLoc) {
-        const hasPage = db.get('SELECT id FROM location_pages WHERE location_id = ?', savedLoc.id);
+        const hasPage = await db.get('SELECT id FROM location_pages WHERE location_id = ?', savedLoc.id);
         if (!hasPage) {
           const content = buildLocationPageContent(savedLoc);
-          db.run(
-            `INSERT INTO location_pages
+          await db.run(
+            `INSERT OR IGNORE INTO location_pages
               (location_id, h1_heading, seo_title, meta_description, intro_paragraph, local_driving_info, local_area_guide, landmarks_json, test_centre_notes, faqs_json, image_url, image_alt)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             savedLoc.id, content.h1_heading, content.seo_title, content.meta_description,
@@ -454,7 +476,7 @@ export function runSeed({ force = false } = {}) {
   }
 
   // 6. Seed ONLY Verified Real Customer Reviews (from Google Maps & Facebook — ZERO fabricated testimonials!)
-  const reviewCount = db.get('SELECT COUNT(*) as c FROM reviews').c;
+  const reviewCount = Number((await db.get('SELECT COUNT(*) as c FROM reviews'))?.c || 0);
   if (reviewCount === 0 || force) {
     const verifiedReviews = [
       {
@@ -526,7 +548,7 @@ export function runSeed({ force = false } = {}) {
     ];
 
     for (const r of verifiedReviews) {
-      db.run(
+      await db.run(
         `INSERT INTO reviews (author_name, source, rating, review_text, owner_reply, review_date_label, service_tag, location_tag, is_verified, is_published, display_order)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 1, ?)`,
         r.author_name, r.source, r.rating, r.review_text, r.owner_reply,
@@ -536,7 +558,7 @@ export function runSeed({ force = false } = {}) {
   }
 
   // 7. Seed FAQs
-  const faqCount = db.get('SELECT COUNT(*) as c FROM faqs').c;
+  const faqCount = Number((await db.get('SELECT COUNT(*) as c FROM faqs'))?.c || 0);
   if (faqCount === 0) {
     const faqsSeed = [
       ['Getting Started', 'How do I book my first driving lesson with Novus Driving School?', 'Complete our quick online Booking Request form or call/WhatsApp +44 7706 900297. Let us know your pickup postcode, whether you prefer manual or automatic tuition, and your preferred days — your instructor will confirm availability directly.', 1, 1],
@@ -551,7 +573,7 @@ export function runSeed({ force = false } = {}) {
       ['Pricing & Hours', 'How do I check current lesson prices and block booking options?', 'Because lesson packages vary by duration (1 hr, 1.5 hr, or 2 hr) and transmission type, submit a quick quote request on our Booking page or WhatsApp 07706 900297 for our latest rates.', 10, 0],
     ];
     for (const [cat, q, a, ord, feat] of faqsSeed) {
-      db.run(
+      await db.run(
         'INSERT INTO faqs (category, question, answer, display_order, is_featured, is_published) VALUES (?, ?, ?, ?, ?, 1)',
         cat, q, a, ord, feat
       );
@@ -560,6 +582,7 @@ export function runSeed({ force = false } = {}) {
 
   // 8. Seed Uploaded Starter Media Library
   const mediaFiles = [
+    ['novus-logo.png', 'Novus Driving School Official Logo.png', '/images/novus-logo.png', 'image/png', 'Novus Driving School Official Logo', 'branding'],
     ['hero-harrogate-driving.jpg', 'Harrogate Learner & Instructor Hero', '/images/hero-harrogate-driving.jpg', 'image/jpeg', 'Smiling UK learner driver and calm driving instructor on a sunny Harrogate street', 'hero'],
     ['about-harrogate-town.jpg', 'Harrogate Victorian Stone Street & Stray', '/images/about-harrogate-town.jpg', 'image/jpeg', 'Sunny morning street in Harrogate bordering Yorkshire sandstone townhouses and The Stray parkland', 'locations'],
     ['service-manual-yorkshire.jpg', 'Manual Tuition Crossover Yorkshire Road', '/images/service-manual-yorkshire.jpg', 'image/jpeg', 'Metallic orange manual crossover driving smoothly along a Yorkshire stone-walled country road', 'fleet'],
@@ -574,7 +597,7 @@ export function runSeed({ force = false } = {}) {
   for (const [fname, orig, url, mime, alt, cat] of mediaFiles) {
     const full = path.join(env.uploadDir, fname);
     const size = fs.existsSync(full) ? fs.statSync(full).size : 0;
-    db.run(
+    await db.run(
       'INSERT OR IGNORE INTO media (filename, original_name, url, mime_type, size_bytes, alt_text, category) VALUES (?, ?, ?, ?, ?, ?, ?)',
       fname, orig, url, mime, size, alt, cat
     );
@@ -592,7 +615,7 @@ export function runSeed({ force = false } = {}) {
     ['/book-lessons', 'Book Driving Lessons or Get a Quote | Novus Driving School Harrogate', 'Request manual or automatic driving lessons in Harrogate & Knaresborough online. Fast instructor response and flexible Mon–Sat availability.'],
   ];
   for (const [routePath, title, desc] of seoSeed) {
-    db.run(
+    await db.run(
       'INSERT OR IGNORE INTO seo_metadata (route_path, seo_title, meta_description, canonical_url, og_title, og_description, og_image) VALUES (?, ?, ?, ?, ?, ?, ?)',
       routePath, title, desc, `${env.siteUrl}${routePath === '/' ? '' : routePath}`, title, desc, '/images/hero-harrogate-driving.jpg'
     );
@@ -602,5 +625,5 @@ export function runSeed({ force = false } = {}) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
-  runSeed();
+  await runSeed();
 }

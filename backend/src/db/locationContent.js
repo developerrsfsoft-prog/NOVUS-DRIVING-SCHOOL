@@ -227,8 +227,8 @@ export function buildLocationPageContent(loc) {
           answer: `Absolutely. Our 5.0-star Google reviews specifically highlight Johnny’s patient, adaptive coaching style — ideal for nervous first-time learners and full licence holders booking refresher lessons.`,
         },
       ]),
-      image_url: curated.image,
-      image_alt: `Novus Driving School tuition car serving learner drivers in ${loc.name}, ${loc.county} (${loc.postcode})`,
+      image_url: `/images/locations/${loc.slug}.jpg`,
+      image_alt: `${loc.name}, ${loc.county} (${loc.postcode}) — local driving lesson area served by Novus Driving School Harrogate`,
     };
   }
 
@@ -256,7 +256,7 @@ export function buildLocationPageContent(loc) {
         answer: `Complete our online Booking Request form with your ${loc.postcode} postcode and preferred days, or call/WhatsApp +44 7706 900297 during operating hours (Monday–Saturday).`,
       },
     ]),
-    image_url: reg.image,
-    image_alt: `Manual and automatic driving lessons serving ${loc.name} (${loc.postcode}) from Novus Driving School Harrogate`,
+    image_url: `/images/locations/${loc.slug}.jpg`,
+    image_alt: `${loc.name}, ${loc.county} (${loc.postcode}) — driving lessons area covered by Novus Driving School Harrogate`,
   };
 }

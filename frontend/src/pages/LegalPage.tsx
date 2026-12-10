@@ -34,12 +34,10 @@ export function LegalPage({ slug }: { slug: 'privacy-policy' | 'terms-and-condit
       />
       <Breadcrumbs items={breadcrumbs} />
 
-      <section className="bg-[#020A2E] text-white py-12">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-2">
-          <span className="text-xs font-extrabold uppercase tracking-widest text-[#FCA5A5]">
-            {page?.hero_badge || 'Legal Information'}
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-extrabold">{title}</h1>
+      <section className="bg-[#061133] bg-navy-grid text-white py-14">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
+          <span className="eyebrow eyebrow-gold">{page?.hero_badge || 'Legal Information'}</span>
+          <h1 className="font-display text-3xl sm:text-4xl font-bold">{title}</h1>
           {page?.subtitle && <p className="text-slate-300 text-sm sm:text-base">{page.subtitle}</p>}
         </div>
       </section>

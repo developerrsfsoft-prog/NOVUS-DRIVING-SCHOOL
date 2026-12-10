@@ -6,3 +6,7 @@ backups/*.sqlite
 database/*.sqlite-wal
 database/*.sqlite-shm
 tests/screenshots/
+.vercel/
+
+.vercel
+.env*

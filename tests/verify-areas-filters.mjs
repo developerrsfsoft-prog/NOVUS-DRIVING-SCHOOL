@@ -88,17 +88,47 @@ for (const [label, expected] of expectations) {
   }
 }
 
-// Verify detail pages for inner, mid, and outer-ring areas
+// Capture scrolled desktop view showing full radar HUD + cards
+await send('Runtime.evaluate', {
+  expression: `(() => { const btn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('All Areas')); if (btn) btn.click(); window.scrollTo(0, 460); })()`,
+});
+await new Promise((r) => setTimeout(r, 350));
+const scrolledShot = await send('Page.captureScreenshot', { format: 'png' });
+fs.writeFileSync(path.join(shotDir, 'areas-radar-cards-desktop.png'), Buffer.from(scrolledShot.data, 'base64'));
+
+// Verify zero horizontal overflow at 390px mobile
+await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+await send('Runtime.evaluate', { expression: `window.scrollTo(0, 0)` });
+await new Promise((r) => setTimeout(r, 350));
+const ovRes = await send('Runtime.evaluate', {
+  expression: `document.documentElement.scrollWidth - document.documentElement.clientWidth`,
+  returnByValue: true,
+});
+const mobileOverflow = Number(ovRes.result.value);
+if (mobileOverflow > 0) allPass = false;
+console.log(`${mobileOverflow <= 0 ? 'PASS' : 'FAIL'} Mobile 390px horizontal overflow: ${mobileOverflow}px`);
+await send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 900, deviceScaleFactor: 1, mobile: false });
+
+// Verify detail pages for inner, mid, and outer-ring areas + real HD hero image loading
 for (const slug of ['harrogate', 'knaresborough', 'wetherby', 'ripon', 'ilkley']) {
   await send('Page.navigate', { url: `${baseUrl}/areas-we-cover/${slug}` });
-  await new Promise((r) => setTimeout(r, 1000));
-  const h1Res = await send('Runtime.evaluate', {
-    expression: `document.querySelector('h1')?.textContent || ''`,
+  await new Promise((r) => setTimeout(r, 1100));
+  const checkRes = await send('Runtime.evaluate', {
+    expression: `(() => {
+      const h1 = document.querySelector('h1')?.textContent || '';
+      const img = document.querySelector('main section img');
+      return { h1, src: img?.getAttribute('src') || '', w: img?.naturalWidth || 0, h: img?.naturalHeight || 0 };
+    })()`,
     returnByValue: true,
   });
-  const ok = h1Res.result.value.toLowerCase().includes(slug.replace(/-/g, ' '));
+  const { h1, src, w, h } = checkRes.result.value;
+  const ok = h1.toLowerCase().includes(slug.replace(/-/g, ' ')) && src.includes(`/images/locations/${slug}.jpg`) && w >= 1000;
   if (!ok) allPass = false;
-  console.log(`${ok ? 'PASS' : 'FAIL'} Detail page /areas-we-cover/${slug} -> H1: "${h1Res.result.value}"`);
+  console.log(`${ok ? 'PASS' : 'FAIL'} Detail page /areas-we-cover/${slug} -> H1: "${h1}" | img: ${src} (${w}x${h})`);
+  if (slug === 'wetherby' || slug === 'ripon') {
+    const shot = await send('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(path.join(shotDir, `location-detail-${slug}.png`), Buffer.from(shot.data, 'base64'));
+  }
 }
 
 ws.close();

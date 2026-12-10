@@ -128,7 +128,7 @@ export function BookingForm({
             placeholder="Your full name"
             value={form.full_name}
             onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#BB0F0D]/25 focus:border-[#BB0F0D]"
+            className="w-full px-3.5 py-2.5 rounded-sm border border-slate-300 bg-[#F8F9FB] focus:bg-white text-sm focus:outline-none focus:border-[#061133]"
           />
           {fieldErrors.full_name && <p className="text-xs text-red-600 mt-1">{fieldErrors.full_name[0]}</p>}
         </div>
@@ -141,7 +141,7 @@ export function BookingForm({
             placeholder="07700 900000"
             value={form.phone}
             onChange={(e) => setForm({ ...form, phone: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#BB0F0D]/25 focus:border-[#BB0F0D]"
+            className="w-full px-3.5 py-2.5 rounded-sm border border-slate-300 bg-[#F8F9FB] focus:bg-white text-sm focus:outline-none focus:border-[#061133]"
           />
           {fieldErrors.phone && <p className="text-xs text-red-600 mt-1">{fieldErrors.phone[0]}</p>}
         </div>
@@ -154,7 +154,7 @@ export function BookingForm({
             placeholder="you@example.co.uk"
             value={form.email}
             onChange={(e) => setForm({ ...form, email: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#BB0F0D]/25 focus:border-[#BB0F0D]"
+            className="w-full px-3.5 py-2.5 rounded-sm border border-slate-300 bg-[#F8F9FB] focus:bg-white text-sm focus:outline-none focus:border-[#061133]"
           />
           {fieldErrors.email && <p className="text-xs text-red-600 mt-1">{fieldErrors.email[0]}</p>}
         </div>
@@ -165,7 +165,7 @@ export function BookingForm({
             required
             value={form.lesson_type}
             onChange={(e) => setForm({ ...form, lesson_type: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#BB0F0D]/25 focus:border-[#BB0F0D]"
+            className="w-full px-3.5 py-2.5 rounded-sm border border-slate-300 bg-[#F8F9FB] focus:bg-white text-sm focus:outline-none focus:border-[#061133]"
           >
             {services.length > 0 ? (
               services.map((s) => (
@@ -191,7 +191,7 @@ export function BookingForm({
             type="date"
             value={form.preferred_date}
             onChange={(e) => setForm({ ...form, preferred_date: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#BB0F0D]/25 focus:border-[#BB0F0D]"
+            className="w-full px-3.5 py-2.5 rounded-sm border border-slate-300 bg-[#F8F9FB] focus:bg-white text-sm focus:outline-none focus:border-[#061133]"
           />
         </div>
 
@@ -200,7 +200,7 @@ export function BookingForm({
           <select
             value={form.preferred_time}
             onChange={(e) => setForm({ ...form, preferred_time: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#BB0F0D]/25 focus:border-[#BB0F0D]"
+            className="w-full px-3.5 py-2.5 rounded-sm border border-slate-300 bg-[#F8F9FB] focus:bg-white text-sm focus:outline-none focus:border-[#061133]"
           >
             <option value="Flexible (Mon–Sat)">Flexible (Mon–Sat)</option>
             <option value="Morning (9:30 AM – 12:30 PM)">Morning (9:30 AM – 12:30 PM)</option>
@@ -218,7 +218,7 @@ export function BookingForm({
             placeholder="e.g. Oatlands, Harrogate HG2 8AY or Knaresborough HG5"
             value={form.pickup_location}
             onChange={(e) => setForm({ ...form, pickup_location: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#BB0F0D]/25 focus:border-[#BB0F0D]"
+            className="w-full px-3.5 py-2.5 rounded-sm border border-slate-300 bg-[#F8F9FB] focus:bg-white text-sm focus:outline-none focus:border-[#061133]"
           />
           {fieldErrors.pickup_location && (
             <p className="text-xs text-red-600 mt-1">{fieldErrors.pickup_location[0]}</p>
@@ -234,7 +234,7 @@ export function BookingForm({
             placeholder="Let us know if you are a complete beginner, have previous hours, or are preparing for Knaresborough Driving Test Centre..."
             value={form.additional_info}
             onChange={(e) => setForm({ ...form, additional_info: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#BB0F0D]/25 focus:border-[#BB0F0D]"
+            className="w-full px-3.5 py-2.5 rounded-sm border border-slate-300 bg-[#F8F9FB] focus:bg-white text-sm focus:outline-none focus:border-[#061133]"
           />
         </div>
       </div>
@@ -242,7 +242,7 @@ export function BookingForm({
       <button
         type="submit"
         disabled={submitting}
-        className="w-full py-3.5 px-6 rounded-xl bg-[#BB0F0D] hover:bg-[#960B0A] disabled:opacity-60 text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
+        className="w-full py-4 px-6 rounded-sm bg-[#C8102E] hover:bg-[#A00C24] disabled:opacity-60 text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
       >
         <CalendarCheck className="w-4 h-4" />
         {submitting ? 'Submitting Booking Request...' : 'Submit Lesson Booking Request'}

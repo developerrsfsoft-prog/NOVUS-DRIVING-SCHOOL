@@ -41,7 +41,7 @@ const DEFAULT_SETTINGS: WebsiteSettings = {
   hours_sunday: 'Closed',
   brand_primary_color: '#020A2E',
   brand_accent_color: '#BB0F0D',
-  logo_url: '',
+  logo_url: '/images/novus-logo.png',
   site_url: 'https://novusdrivingschool.co.uk',
   default_seo_title: 'Novus Driving School | Driving Lessons Harrogate & Knaresborough',
   default_meta_description: '5.0★ Google-rated driving lessons in Harrogate HG2 8AY and Knaresborough.',

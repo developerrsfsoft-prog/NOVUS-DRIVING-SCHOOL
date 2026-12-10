@@ -34,121 +34,124 @@ export function ContactPage() {
       />
       <Breadcrumbs items={breadcrumbs} />
 
-      <section className="bg-[#020A2E] text-white py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
-          <span className="text-xs font-extrabold uppercase tracking-widest text-[#FCA5A5]">Get In Touch</span>
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold">Contact Novus Driving School</h1>
-          <p className="text-slate-300 text-base max-w-2xl">
-            Questions about manual or automatic lessons, pickup availability around Harrogate &amp; Knaresborough, or current rates? Message us below or call directly.
-          </p>
-        </div>
-      </section>
+      {/* Clean Asymmetric Split Contact Section */}
+      <section className="py-16 lg:py-20 bg-[#F5F4F0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="max-w-2xl space-y-3">
+            <span className="eyebrow">Direct Communication</span>
+            <h1 className="font-display text-4xl sm:text-5xl font-bold text-[#061133]">
+              Contact Novus Driving School
+            </h1>
+            <p className="text-slate-600 text-base">
+              Questions about manual or automatic tuition, pickup areas around Harrogate &amp; Knaresborough, or lesson rates? Send an enquiry or contact us directly.
+            </p>
+          </div>
 
-      <section className="py-14 bg-[#F7F8FA]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Contact Info & Hours */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="rounded-2xl bg-[#020A2E] text-white p-7 space-y-5">
-              <h2 className="text-xl font-extrabold">Verified Contact Information</h2>
-              <div className="space-y-4 text-sm">
-                <div className="flex items-start gap-3">
-                  <MapPin className="w-5 h-5 text-[#F87171] shrink-0 mt-0.5" />
-                  <div>
-                    <div className="font-bold text-white">Business Location</div>
-                    <div className="text-slate-300">{settings.address_line}</div>
-                    <div className="text-xs text-slate-400 mt-0.5">Plus Code: {settings.plus_code}</div>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Phone className="w-5 h-5 text-[#F87171] shrink-0 mt-0.5" />
-                  <div>
-                    <div className="font-bold text-white">Telephone</div>
-                    <a href={telHref} className="text-amber-300 font-bold hover:underline tabular-nums">
-                      {settings.phone_international}
-                    </a>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <MessageCircle className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
-                  <div>
-                    <div className="font-bold text-white">WhatsApp</div>
-                    <a href={waHref} target="_blank" rel="noreferrer" className="text-emerald-300 font-semibold hover:underline">
-                      Message {settings.phone_display} on WhatsApp →
-                    </a>
-                  </div>
-                </div>
-                {settings.email && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* Left Deep Navy Directory & Hours */}
+            <div className="lg:col-span-5 space-y-6">
+              <div className="bg-[#061133] text-white p-8 rounded-sm border-t-4 border-[#FACC15] space-y-6">
+                <h2 className="font-display text-xl font-bold">Harrogate Headquarters</h2>
+                <div className="space-y-4 text-sm">
                   <div className="flex items-start gap-3">
-                    <Mail className="w-5 h-5 text-[#F87171] shrink-0 mt-0.5" />
+                    <MapPin className="w-5 h-5 text-[#FACC15] shrink-0 mt-0.5" />
                     <div>
-                      <div className="font-bold text-white">Email</div>
-                      <a href={`mailto:${settings.email}`} className="text-slate-300 hover:text-white break-all">
-                        {settings.email}
+                      <div className="font-bold text-white">Verified Address</div>
+                      <div className="text-slate-300">{settings.address_line}</div>
+                      <div className="text-xs text-slate-400 mt-0.5">Plus Code: {settings.plus_code}</div>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <Phone className="w-5 h-5 text-[#C8102E] shrink-0 mt-0.5" />
+                    <div>
+                      <div className="font-bold text-white">Telephone</div>
+                      <a href={telHref} className="text-[#FACC15] font-bold hover:underline tabular-nums">
+                        {settings.phone_international}
                       </a>
                     </div>
                   </div>
-                )}
-              </div>
-              <div className="pt-4 border-t border-white/10 flex flex-wrap gap-3 text-xs">
-                <a
-                  href={settings.google_maps_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 font-bold inline-flex items-center gap-1.5"
-                >
-                  Open in Google Maps <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-                <a
-                  href={settings.facebook_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 font-bold inline-flex items-center gap-1.5"
-                >
-                  Facebook Page <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              </div>
-            </div>
-
-            <div className="rounded-2xl bg-white border border-slate-200 p-7 space-y-4">
-              <h2 className="text-lg font-extrabold text-[#020A2E] flex items-center gap-2">
-                <Clock className="w-5 h-5 text-[#BB0F0D]" /> Operating Hours
-              </h2>
-              <dl className="divide-y divide-slate-100 text-sm">
-                {hours.map(([day, val]) => (
-                  <div key={day} className="py-2.5 flex justify-between">
-                    <dt className="font-semibold text-slate-700">{day}</dt>
-                    <dd className={`tabular-nums font-medium ${val === 'Closed' ? 'text-slate-400' : 'text-[#020A2E]'}`}>
-                      {val}
-                    </dd>
+                  <div className="flex items-start gap-3">
+                    <MessageCircle className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+                    <div>
+                      <div className="font-bold text-white">WhatsApp</div>
+                      <a href={waHref} target="_blank" rel="noreferrer" className="text-emerald-300 font-semibold hover:underline">
+                        Message {settings.phone_display} on WhatsApp →
+                      </a>
+                    </div>
                   </div>
-                ))}
-              </dl>
-            </div>
-          </div>
+                  {settings.email && (
+                    <div className="flex items-start gap-3">
+                      <Mail className="w-5 h-5 text-[#FACC15] shrink-0 mt-0.5" />
+                      <div>
+                        <div className="font-bold text-white">Email</div>
+                        <a href={`mailto:${settings.email}`} className="text-slate-300 hover:text-white break-all">
+                          {settings.email}
+                        </a>
+                      </div>
+                    </div>
+                  )}
+                </div>
 
-          {/* Contact Enquiry Form + Location Map Card */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="rounded-2xl bg-white border border-slate-200 p-7 sm:p-8 shadow-xs">
-              <h2 className="text-2xl font-extrabold text-[#020A2E] mb-1">Send an Online Enquiry</h2>
-              <p className="text-sm text-slate-600 mb-6">
-                Fill in the form below and we will get back to you promptly during operating hours.
+                <div className="pt-5 border-t border-white/10 flex flex-wrap gap-3 text-xs">
+                  <a
+                    href={settings.google_maps_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-4 py-2 rounded-sm bg-white/10 hover:bg-white/20 font-bold inline-flex items-center gap-1.5"
+                  >
+                    Google Maps <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                  <a
+                    href={settings.facebook_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-4 py-2 rounded-sm bg-white/10 hover:bg-white/20 font-bold inline-flex items-center gap-1.5"
+                  >
+                    Facebook <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </div>
+
+              <div className="bg-white border border-[#E3E6EC] rounded-sm p-7 space-y-4">
+                <h2 className="font-display text-lg font-bold text-[#061133] flex items-center gap-2">
+                  <Clock className="w-5 h-5 text-[#C8102E]" /> Operating Hours
+                </h2>
+                <dl className="divide-y divide-slate-100 text-sm">
+                  {hours.map(([day, val]) => (
+                    <div key={day} className="py-2.5 flex justify-between">
+                      <dt className="font-semibold text-slate-700">{day}</dt>
+                      <dd className={`tabular-nums font-medium ${val === 'Closed' ? 'text-slate-400' : 'text-[#061133]'}`}>
+                        {val}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </div>
+
+            {/* Right Crisp Architectural Contact Form */}
+            <div className="lg:col-span-7 bg-white border border-[#E3E6EC] border-t-4 border-t-[#C8102E] rounded-sm p-7 sm:p-10 shadow-sm">
+              <h2 className="font-display text-2xl font-bold text-[#061133] mb-1">Send an Online Enquiry</h2>
+              <p className="text-sm text-slate-500 mb-7">
+                Complete the form below and your message will be saved directly to our instructor inbox.
               </p>
               <ContactForm sourcePage="/contact" />
             </div>
+          </div>
 
-            <div className="rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-xs">
-              <iframe
-                title="Novus Driving School Harrogate HG2 8AY Map"
-                src="https://www.openstreetmap.org/export/embed.html?bbox=-1.565%2C53.968%2C-1.505%2C53.996&layer=mapnik&marker=53.9820173%2C-1.5358488"
-                className="w-full h-64 border-0"
-                loading="lazy"
-              />
-              <div className="px-5 py-3 bg-[#F7F8FA] text-xs text-slate-600 flex items-center justify-between">
-                <span>Leeds Rd, Harrogate HG2 8AY (53.9820° N, 1.5358° W)</span>
-                <a href={settings.google_maps_url} target="_blank" rel="noreferrer" className="font-bold text-[#BB0F0D] hover:underline">
-                  Get Directions →
-                </a>
-              </div>
+          {/* Full-Width Harrogate Map Band */}
+          <div className="bg-white border border-[#E3E6EC] rounded-sm overflow-hidden shadow-xs">
+            <iframe
+              title="Novus Driving School Harrogate HG2 8AY Map"
+              src="https://www.openstreetmap.org/export/embed.html?bbox=-1.565%2C53.968%2C-1.505%2C53.996&layer=mapnik&marker=53.9820173%2C-1.5358488"
+              className="w-full h-72 border-0"
+              loading="lazy"
+            />
+            <div className="px-6 py-3.5 bg-[#061133] text-slate-200 text-xs flex flex-wrap items-center justify-between gap-2">
+              <span>Leeds Rd, Harrogate HG2 8AY (53.9820° N, 1.5358° W)</span>
+              <a href={settings.google_maps_url} target="_blank" rel="noreferrer" className="font-bold text-[#FACC15] hover:underline">
+                Open Directions in Google Maps →
+              </a>
             </div>
           </div>
         </div>

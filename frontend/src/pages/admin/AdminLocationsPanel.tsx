@@ -1,9 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { Edit3, ExternalLink, Plus, Save, Search, Trash2, X } from 'lucide-react';
+import { Edit3, ExternalLink, Eye, Plus, Save, Search, Trash2, X } from 'lucide-react';
 import { apiRequest } from '../../api/client';
+import type { DetailPayload } from '../../components/admin/DetailDrawer';
 import type { LocationItem } from '../../types';
 
-export function AdminLocationsPanel({ onChanged }: { onChanged: () => void }) {
+export function AdminLocationsPanel({
+  onChanged,
+  onViewDetail,
+}: {
+  onChanged: () => void;
+  onViewDetail: (detail: DetailPayload) => void;
+}) {
   const [locations, setLocations] = useState<LocationItem[]>([]);
   const [search, setSearch] = useState('');
   const [tierFilter, setTierFilter] = useState<'all' | 'primary' | 'secondary' | 'review'>('all');
@@ -103,6 +110,55 @@ export function AdminLocationsPanel({ onChanged }: { onChanged: () => void }) {
       await load();
       onChanged();
       flash('New 20 km location added with unique SEO page content.');
+    } catch (e: any) {
+      flash(e.message, true);
+    }
+  };
+
+  const openLocationDetails = async (loc: LocationItem) => {
+    try {
+      const res = await apiRequest<{ location: LocationItem; content: any }>(`/api/admin/locations/${loc.id}/content`);
+      const l = res.location || loc;
+      const c = res.content || {};
+      onViewDetail({
+        badge: `20 km Location · ${l.location_code}`,
+        title: `${l.name} (${l.postcode})`,
+        subtitle: `/areas-we-cover/${l.slug}`,
+        statusLabel: l.is_published ? 'Published' : 'Draft',
+        statusTone: l.is_published ? 'emerald' : 'amber',
+        imageUrl: c.image_url || `/images/locations/${l.slug}.jpg`,
+        imageAlt: c.image_alt || `Driving lessons in ${l.name}`,
+        liveUrl: l.is_published ? `/areas-we-cover/${l.slug}` : undefined,
+        fields: [
+          { label: 'Location Name', value: l.name },
+          { label: 'Location Code', value: l.location_code, mono: true },
+          { label: 'Type & County', value: `${l.location_type} · ${l.county}` },
+          { label: 'Postcode', value: l.postcode },
+          { label: 'Haversine Distance', value: `${l.distance_km.toFixed(2)} km ${l.direction} of Harrogate HQ` },
+          { label: 'Coordinates', value: `${l.latitude}, ${l.longitude}`, mono: true },
+          { label: 'SEO Priority Tier', value: l.tier.toUpperCase() },
+          { label: 'Primary SEO Keyword', value: l.main_keyword },
+          { label: 'H1 Heading', value: c.h1_heading || `Driving Lessons in ${l.name}`, fullWidth: true },
+          { label: 'SEO Title Tag', value: c.seo_title || '', fullWidth: true },
+          { label: 'Meta Description', value: c.meta_description || '', fullWidth: true },
+          { label: 'Supporting Keywords', value: l.supporting_keywords || '', fullWidth: true },
+        ],
+        sections: [
+          ...(c.intro_paragraph ? [{ title: 'Unique Introduction', content: c.intro_paragraph }] : []),
+          ...(c.local_driving_info ? [{ title: 'Local Driving Lesson Information', content: c.local_driving_info }] : []),
+          ...(c.local_area_guide ? [{ title: 'Local Area & Road Character', content: c.local_area_guide }] : []),
+          ...(Array.isArray(c.landmarks) && c.landmarks.length > 0 ? [{ title: 'Verified Local Landmarks & Roads', items: c.landmarks }] : []),
+          ...(c.test_centre_notes ? [{ title: 'Knaresborough Test Centre Relevance', content: c.test_centre_notes }] : []),
+          ...(Array.isArray(c.faqs) && c.faqs.length > 0 ? [{ title: 'Location-Specific FAQs', faqs: c.faqs }] : []),
+        ],
+        actions: [
+          {
+            label: 'Edit SEO Content',
+            tone: 'primary',
+            onClick: () => openContentEditor(l),
+          },
+        ],
+      });
     } catch (e: any) {
       flash(e.message, true);
     }
@@ -347,11 +403,18 @@ export function AdminLocationsPanel({ onChanged }: { onChanged: () => void }) {
                       {loc.is_published ? 'Published' : 'Draft'}
                     </button>
                   </td>
-                  <td className="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+                  <td className="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
+                    <button
+                      type="button"
+                      onClick={() => openLocationDetails(loc)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F5F4F0] hover:bg-[#C8102E] hover:text-white text-[#020A2E] font-bold transition-colors cursor-pointer"
+                    >
+                      <Eye className="w-3.5 h-3.5" /> View Details
+                    </button>
                     <button
                       type="button"
                       onClick={() => openContentEditor(loc)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#020A2E] text-white font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#020A2E] hover:bg-[#0D1E52] text-white font-bold cursor-pointer"
                     >
                       <Edit3 className="w-3.5 h-3.5" /> SEO Content
                     </button>

@@ -111,7 +111,7 @@ export function ContactForm({
             placeholder="Your full name"
             value={form.full_name}
             onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#BB0F0D]/25 focus:border-[#BB0F0D]"
+            className="w-full px-3.5 py-2.5 rounded-sm border border-slate-300 bg-[#F8F9FB] focus:bg-white text-sm focus:outline-none focus:border-[#061133]"
           />
           {fieldErrors.full_name && <p className="text-xs text-red-600 mt-1">{fieldErrors.full_name[0]}</p>}
         </div>
@@ -124,7 +124,7 @@ export function ContactForm({
             placeholder="you@example.co.uk"
             value={form.email}
             onChange={(e) => setForm({ ...form, email: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#BB0F0D]/25 focus:border-[#BB0F0D]"
+            className="w-full px-3.5 py-2.5 rounded-sm border border-slate-300 bg-[#F8F9FB] focus:bg-white text-sm focus:outline-none focus:border-[#061133]"
           />
           {fieldErrors.email && <p className="text-xs text-red-600 mt-1">{fieldErrors.email[0]}</p>}
         </div>
@@ -137,7 +137,7 @@ export function ContactForm({
             placeholder="07700 900000"
             value={form.phone}
             onChange={(e) => setForm({ ...form, phone: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#BB0F0D]/25 focus:border-[#BB0F0D]"
+            className="w-full px-3.5 py-2.5 rounded-sm border border-slate-300 bg-[#F8F9FB] focus:bg-white text-sm focus:outline-none focus:border-[#061133]"
           />
           {fieldErrors.phone && <p className="text-xs text-red-600 mt-1">{fieldErrors.phone[0]}</p>}
         </div>
@@ -147,7 +147,7 @@ export function ContactForm({
           <select
             value={form.interested_service}
             onChange={(e) => setForm({ ...form, interested_service: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#BB0F0D]/25 focus:border-[#BB0F0D]"
+            className="w-full px-3.5 py-2.5 rounded-sm border border-slate-300 bg-[#F8F9FB] focus:bg-white text-sm focus:outline-none focus:border-[#061133]"
           >
             <option value="">Select a lesson type...</option>
             {services.map((s) => (
@@ -166,7 +166,7 @@ export function ContactForm({
             placeholder="e.g. Harrogate HG2 or Knaresborough HG5"
             value={form.location}
             onChange={(e) => setForm({ ...form, location: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#BB0F0D]/25 focus:border-[#BB0F0D]"
+            className="w-full px-3.5 py-2.5 rounded-sm border border-slate-300 bg-[#F8F9FB] focus:bg-white text-sm focus:outline-none focus:border-[#061133]"
           />
         </div>
 
@@ -178,7 +178,7 @@ export function ContactForm({
             placeholder="Tell us about your driving experience, preferred days, or any questions..."
             value={form.message}
             onChange={(e) => setForm({ ...form, message: e.target.value })}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#BB0F0D]/25 focus:border-[#BB0F0D]"
+            className="w-full px-3.5 py-2.5 rounded-sm border border-slate-300 bg-[#F8F9FB] focus:bg-white text-sm focus:outline-none focus:border-[#061133]"
           />
           {fieldErrors.message && <p className="text-xs text-red-600 mt-1">{fieldErrors.message[0]}</p>}
         </div>
@@ -187,7 +187,7 @@ export function ContactForm({
       <button
         type="submit"
         disabled={submitting}
-        className="w-full py-3.5 px-5 rounded-xl bg-[#BB0F0D] hover:bg-[#960B0A] disabled:opacity-60 text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
+        className="w-full py-4 px-6 rounded-sm bg-[#C8102E] hover:bg-[#A00C24] disabled:opacity-60 text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
       >
         <Send className="w-4 h-4" />
         {submitting ? 'Sending Enquiry...' : 'Send Enquiry'}
